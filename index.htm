@@ -106,7 +106,7 @@
 
   <script>
     // 여기에 본인의 Google Apps Script 웹 앱 URL을 붙여넣으세요
-    const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
+    const API_URL = "여기에_웹_앱_URL_붙여넣기";
 
     let currentChurch = "";
     let studentListData = [];
@@ -126,4 +126,145 @@
       msgElem.innerText = "로그인 확인 중...";
 
       try {
-        const res = await fetch(`${API_URL}?action=login&id=${encode
+        const res = await fetch(`${API_URL}?action=login&id=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
+        const data = await res.json();
+
+        if (data.success) {
+          currentChurch = data.church;
+          studentListData = data.list;
+
+          document.getElementById("login-section").classList.add("hidden");
+          document.getElementById("dashboard-section").classList.remove("hidden");
+          document.getElementById("church-title").innerText = data.church;
+          renderTable(studentListData);
+        } else {
+          msgElem.style.color = "red";
+          msgElem.innerText = data.message;
+        }
+      } catch (err) {
+        console.error(err);
+        msgElem.style.color = "red";
+        msgElem.innerText = "접속 중 에러가 발생했습니다. API_URL과 배포 권한을 확인해 주세요.";
+      }
+    }
+
+    async function handleAddStudent() {
+      const name = document.getElementById("add-name").value.trim();
+      if (!name) { alert("학생 이름을 입력해주세요."); return; }
+
+      const newStudentData = {
+        action: "addStudent",
+        church: currentChurch,
+        grade: document.getElementById("add-grade").value.trim(),
+        gender: document.getElementById("add-gender").value,
+        name: name,
+        phone: document.getElementById("add-phone").value.trim(),
+        privacy: "",
+        newFriend: document.getElementById("add-newFriend").value
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(newStudentData) });
+        const result = await res.json();
+
+        if (result.success) {
+          alert(`'${name}' 학생이 성공적으로 추가되었습니다.`);
+          document.getElementById("add-grade").value = "";
+          document.getElementById("add-name").value = "";
+          document.getElementById("add-phone").value = "";
+          studentListData = result.list;
+          renderTable(studentListData);
+        } else {
+          alert("학생 등록에 실패했습니다.");
+        }
+      } catch (err) {
+        alert("학생 등록 처리 중 오류가 발생했습니다.");
+      }
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById("participant-list");
+      tbody.innerHTML = "";
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">등록된 참가자가 없습니다.</td></tr>`;
+        return;
+      }
+
+      list.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.id = `row-${item.rowId}`;
+
+        tr.innerHTML = `
+          <td class="cell-grade">${item.grade || ''}</td>
+          <td class="cell-gender">${item.gender || ''}</td>
+          <td class="cell-name"><b>${item.name || ''}</b></td>
+          <td class="cell-phone">${item.phone || ''}</td>
+          <td class="cell-newFriend">${item.newFriend || ''}</td>
+          <td><button onclick="enableEditRow(${item.rowId})" class="btn-edit">수정</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function enableEditRow(rowId) {
+      const tr = document.getElementById(`row-${rowId}`);
+      const item = studentListData.find(s => s.rowId === rowId);
+      if (!item) return;
+
+      tr.querySelector('.cell-grade').innerHTML = `<input type="text" id="edit-grade-${rowId}" value="${item.grade || ''}" class="tbl-input">`;
+      tr.querySelector('.cell-gender').innerHTML = `
+        <select id="edit-gender-${rowId}" class="tbl-input">
+          <option value="남" ${item.gender === '남' ? 'selected' : ''}>남</option>
+          <option value="여" ${item.gender === '여' ? 'selected' : ''}>여</option>
+        </select>
+      `;
+      tr.querySelector('.cell-name').innerHTML = `<input type="text" id="edit-name-${rowId}" value="${item.name || ''}" class="tbl-input">`;
+      tr.querySelector('.cell-phone').innerHTML = `<input type="text" id="edit-phone-${rowId}" value="${item.phone || ''}" class="tbl-input">`;
+      tr.querySelector('.cell-newFriend').innerHTML = `
+        <select id="edit-newFriend-${rowId}" class="tbl-input">
+          <option value="" ${!item.newFriend ? 'selected' : ''}>해당없음</option>
+          <option value="O" ${item.newFriend === 'O' ? 'selected' : ''}>O</option>
+          <option value="X" ${item.newFriend === 'X' ? 'selected' : ''}>X</option>
+        </select>
+      `;
+      tr.children[5].innerHTML = `
+        <button onclick="saveEditRow(${rowId})" class="btn-save">저장</button>
+        <button onclick="renderTable(studentListData)" class="btn-cancel">취소</button>
+      `;
+    }
+
+    async function saveEditRow(rowId) {
+      const item = studentListData.find(s => s.rowId === rowId);
+      const updatedData = {
+        action: "updateStudent",
+        rowId: rowId,
+        grade: document.getElementById(`edit-grade-${rowId}`).value.trim(),
+        gender: document.getElementById(`edit-gender-${rowId}`).value,
+        name: document.getElementById(`edit-name-${rowId}`).value.trim(),
+        phone: document.getElementById(`edit-phone-${rowId}`).value.trim(),
+        privacy: item ? (item.privacy || "") : "",
+        newFriend: document.getElementById(`edit-newFriend-${rowId}`).value
+      };
+
+      if (!updatedData.name) { alert("이름은 필수 항목입니다."); return; }
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(updatedData) });
+        const result = await res.json();
+
+        if (result.success) {
+          alert("학생 정보가 수정되었습니다.");
+          if (item) Object.assign(item, updatedData);
+          renderTable(studentListData);
+        } else {
+          alert("수정에 실패했습니다.");
+        }
+      } catch (err) {
+        alert("저장 처리 중 오류가 발생했습니다.");
+      }
+    }
+  </script>
+
+</body>
+</html>
