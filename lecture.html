@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>샤인 청소년 비전캠프 특강 신청</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
+    body { padding: 20px; max-width: 780px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
+    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .hidden { display: none; }
+    h2, h3 { margin-top: 0; color: #1f3a52; }
+    .sub-text { color: #6c757d; font-size: 14px; margin-bottom: 20px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 11px 12px; font-size: 14px;
+      border-radius: 6px; border: 1px solid #ccc; margin-top: 6px; margin-bottom: 14px;
+    }
+    button {
+      width: 100%; padding: 13px; font-size: 15px; font-weight: bold;
+      border-radius: 8px; border: none; cursor: pointer; transition: background-color 0.2s;
+    }
+    .btn-primary { background-color: #1f3a52; color: white; }
+    .btn-primary:hover { background-color: #162a3c; }
+    .btn-submit { background-color: #28a745; color: white; margin-top: 10px; }
+    .btn-submit:hover { background-color: #218838; }
+    .btn-logout { width: auto; padding: 7px 14px; font-size: 13px; background-color: #6c757d; color: white; }
+    .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .student-badge {
+      background-color: #e9f2f9; color: #1f3a52; padding: 12px 16px;
+      border-radius: 8px; font-size: 14px; margin-bottom: 20px; line-height: 1.6;
+    }
+    .section-box {
+      border: 1px solid #dee2e6; border-radius: 10px; padding: 18px;
+      margin-bottom: 18px; background-color: #fafbfc;
+    }
+    .section-title { font-size: 16px; font-weight: bold; color: #1f3a52; margin-bottom: 10px; }
+    .exclude-notice {
+      background-color: #fff3cd; color: #856404; padding: 12px;
+      border-radius: 6px; font-size: 13px; font-weight: bold;
+    }
+    select {
+      width: 100%; padding: 11px; font-size: 14px;
+      border-radius: 6px; border: 1px solid #adb5bd; background-color: white;
+    }
+    .current-choice { font-size: 12px; color: #28a745; font-weight: bold; margin-top: 6px; }
+    #login-msg, #submit-msg { margin-top: 12px; font-weight: bold; text-align: center; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- 로그인 영역 -->
+  <div id="login-section" class="card">
+    <h2>✨ 샤인 청소년 비전캠프 특강 신청</h2>
+    <p class="sub-text">등록된 학생 이름과 연락처 뒤 4자리를 입력해 주세요.</p>
+    <label for="stu-name"><b>이름</b></label>
+    <input type="text" id="stu-name" placeholder="학생 이름을 입력하세요">
+    <label for="stu-pw"><b>연락처 뒤 4자리</b></label>
+    <input type="password" id="stu-pw" maxlength="4" placeholder="비밀 번호를 입력하세요">
+    <button onclick="handleLogin()" class="btn-primary">본인 확인 및 신청 시작</button>
+    <p id="login-msg"></p>
+  </div>
+
+  <!-- 일괄 신청 영역 -->
+  <div id="apply-section" class="card hidden">
+    <div class="header-area">
+      <h2>📝 프로그램 일괄 신청</h2>
+      <button onclick="location.reload()" class="btn-logout">로그아웃</button>
+    </div>
+
+    <div id="student-info" class="student-badge"></div>
+
+    <!-- ① 선택특강 -->
+    <div class="section-box">
+      <div class="section-title">① 선택특강</div>
+      <div id="special-area"></div>
+    </div>
+
+    <!-- ② 진로멘토링 -->
+    <div class="section-box">
+      <div class="section-title">② 진로멘토링</div>
+      <div id="mentoring-area"></div>
+    </div>
+
+    <!-- ③ 진로특강 -->
+    <div class="section-box">
+      <div class="section-title">③ 진로특강</div>
+      <div id="career-area"></div>
+    </div>
+
+    <button onclick="handleSubmit()" id="submit-btn" class="btn-submit">특강 신청 제출하기</button>
+    <p id="submit-msg"></p>
+  </div>
+
+  <script>
+    // 여기에 배포한 Google Apps Script 웹 앱 URL을 붙여넣으세요
+    const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
+
+    let currentStudent = null;
+    let currentExisting = { special: "", mentoring: "", career: "" };
+    let eligibility = { special: true, mentoring: true, career: true };
+
+    async function handleLogin() {
+      const name = document.getElementById("stu-name").value.trim();
+      const pw = document.getElementById("stu-pw").value.trim();
+      const msg = document.getElementById("login-msg");
+
+      if (!name || !pw) {
+        msg.style.color = "red";
+        msg.innerText = "이름과 연락처 뒤 4자리를 모두 입력해 주세요.";
+        return;
+      }
+
+      msg.style.color = "blue";
+      msg.innerText = "학생 정보를 확인하고 있습니다...";
+
+      try {
+        const res = await fetch(`${API_URL}?action=login&name=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
+        const data = await res.json();
+
+        if (!data.success) {
+          msg.style.color = "red";
+          msg.innerText = data.message;
+          return;
+        }
+
+        currentStudent = data.student;
+        currentExisting = data.existing || { special: "", mentoring: "", career: "" };
+
+        document.getElementById("login-section").classList.add("hidden");
+        document.getElementById("apply-section").classList.remove("hidden");
+
+        document.getElementById("student-info").innerHTML = `
+          <b>${currentStudent.name}</b> 학생 (${currentStudent.church} / ${currentStudent.grade} / ${currentStudent.gender})<br>
+          새친구반 여부: <b>${currentStudent.newFriend === "O" ? "O (새친구반)" : "X"}</b>
+          ${data.existing ? `<br><span style="color:#28a745;">※ 이미 신청 내역이 있습니다. 변경 후 다시 제출하면 수정됩니다.</span>` : ""}
+        `;
+
+        renderAllSections(data.programs);
+      } catch (err) {
+        console.error(err);
+        msg.style.color = "red";
+        msg.innerText = "접속 중 오류가 발생했습니다. API_URL을 확인해 주세요.";
+      }
+    }
+
+    function renderAllSections(programs) {
+      const isPreMid1 = currentStudent.grade.replace(/\s/g, "") === "예비중1";
+      const isGrad3 = currentStudent.grade.replace(/\s/g, "").includes("고3");
+      const isNewFriend = currentStudent.newFriend === "O";
+
+      // ① 선택특강: 예비중1 제외
+      eligibility.special = !isPreMid1;
+      renderSection("special", programs.special, eligibility.special, "예비 중1반은 선택특강 신청 대상에서 제외됩니다.");
+
+      // ② 진로멘토링: 새친구반, 고3 졸업반, 예비중1 제외
+      eligibility.mentoring = !(isNewFriend || isGrad3 || isPreMid1);
+      renderSection("mentoring", programs.mentoring, eligibility.mentoring, "중1~고2 학생만 신청 가능합니다. (새친구반, 고3 졸업반, 예비 중1반 제외)");
+
+      // ③ 진로특강: 새친구반 제외
+      eligibility.career = !isNewFriend;
+      renderSection("career", programs.career, eligibility.career, "새친구반은 진로특강 신청 대상에서 제외됩니다.");
+    }
+
+    function renderSection(key, list, isEligible, reasonText) {
+      const container = document.getElementById(`${key}-area`);
+      if (!isEligible) {
+        container.innerHTML = `<div class="exclude-notice">신청 제외 대상: ${reasonText}</div>`;
+        return;
+      }
+
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div class="exclude-notice">등록된 강의 목록이 없습니다. 시트 이름과 헤더를 확인해 주세요.</div>`;
+        return;
+      }
+
+      const selectedId = currentExisting[key] || "";
+      let optionsHtml = `<option value="">-- 강의를 선택해 주세요 --</option>`;
+
+      list.forEach(item => {
+        const isFull = item.current >= item.capacity;
+        const isMine = item.id === selectedId;
+        const disabled = (isFull && !isMine) ? "disabled" : "";
+        const statusText = isFull ? (isMine ? "[내 신청/마감]" : "[마감]") : `[잔여 ${item.capacity - item.current}명]`;
+        const instructorText = item.instructor && item.instructor !== "-" ? ` (${item.instructor})` : "";
+        const label = `${statusText} ${item.topic} - ${item.title}${instructorText}`;
+        optionsHtml += `<option value="${item.id}" ${isMine ? "selected" : ""} ${disabled}>${label}</option>`;
+      });
+
+      container.innerHTML = `
+        <select id="select-${key}">${optionsHtml}</select>
+        ${selectedId && selectedId !== "제외" ? `<div class="current-choice">✓ 현재 신청된 항목이 선택되어 있습니다.</div>` : ""}
+      `;
+    }
+
+    async function handleSubmit() {
+      const msg = document.getElementById("submit-msg");
+      const btn = document.getElementById("submit-btn");
+
+      const choices = {
+        special: eligibility.special ? document.getElementById("select-special").value : "제외",
+        mentoring: eligibility.mentoring ? document.getElementById("select-mentoring").value : "제외",
+        career: eligibility.career ? document.getElementById("select-career").value : "제외"
+      };
+
+      if (eligibility.special && !choices.special) { alert("① 선택특강을 선택해 주세요."); return; }
+      if (eligibility.mentoring && !choices.mentoring) { alert("② 진로멘토링을 선택해 주세요."); return; }
+      if (eligibility.career && !choices.career) { alert("③ 진로특강을 선택해 주세요."); return; }
+
+      btn.disabled = true;
+      msg.style.color = "blue";
+      msg.innerText = "신청을 처리하고 있습니다...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "submitLectures",
+            student: currentStudent,
+            choices: choices
+          })
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          msg.style.color = "#28a745";
+          msg.innerText = result.message;
+          currentExisting = result.existing;
+          renderAllSections(result.programs);
+          alert(result.message);
+        } else {
+          msg.style.color = "red";
+          msg.innerText = result.message;
+          alert(result.message);
+        }
+      } catch (err) {
+        console.error(err);
+        msg.style.color = "red";
+        msg.innerText = "제출 중 오류가 발생했습니다. 다시 시도해 주세요.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+</html>
