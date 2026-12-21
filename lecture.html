@@ -92,7 +92,7 @@
   </div>
 
   <script>
-    // 여기에 배포한 Google Apps Script 웹 앱 URL을 붙여넣으세요
+    // 통합 Google Apps Script 웹 앱 URL을 붙여넣으세요
     const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
 
     let currentStudent = null;
@@ -114,7 +114,7 @@
       msg.innerText = "학생 정보를 확인하고 있습니다...";
 
       try {
-        const res = await fetch(`${API_URL}?action=login&name=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
+        const res = await fetch(`${API_URL}?action=studentLogin&name=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
         const data = await res.json();
 
         if (!data.success) {
@@ -129,10 +129,11 @@
         document.getElementById("login-section").classList.add("hidden");
         document.getElementById("apply-section").classList.remove("hidden");
 
+        const hasApplied = currentExisting.special || currentExisting.mentoring || currentExisting.career;
         document.getElementById("student-info").innerHTML = `
           <b>${currentStudent.name}</b> 학생 (${currentStudent.church} / ${currentStudent.grade} / ${currentStudent.gender})<br>
           새친구반 여부: <b>${currentStudent.newFriend === "O" ? "O (새친구반)" : "X"}</b>
-          ${data.existing ? `<br><span style="color:#28a745;">※ 이미 신청 내역이 있습니다. 변경 후 다시 제출하면 수정됩니다.</span>` : ""}
+          ${hasApplied ? `<br><span style="color:#28a745;">※ 이미 신청 내역이 있습니다. 변경 후 다시 제출하면 수정됩니다.</span>` : ""}
         `;
 
         renderAllSections(data.programs);
