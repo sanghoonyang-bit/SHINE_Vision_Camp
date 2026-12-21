@@ -3,312 +3,326 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>샤인 청소년 비전캠프 등록 시스템</title>
+  <title>샤인 청소년 비전캠프 교사용 명단 관리</title>
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
-    body { padding: 20px; max-width: 1050px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
+    body { padding: 20px; max-width: 1100px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
     .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
     .hidden { display: none; }
-    h2, h3 { margin-top: 0; color: #222; }
+    h2, h3 { margin-top: 0; color: #1f3a52; }
     .sub-text { color: #6c757d; font-size: 14px; margin-bottom: 20px; }
-    input[type="text"], input[type="password"], select { padding: 8px 10px; font-size: 13px; border-radius: 6px; border: 1px solid #cccccc; }
-    .login-form input { width: 100%; margin-top: 8px; margin-bottom: 15px; padding: 10px 12px; font-size: 14px; }
-    button { padding: 8px 14px; font-size: 13px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; transition: background-color 0.2s; }
-    .btn-login { background-color: #28a745; color: white; width: 100%; padding: 12px; font-size: 15px; }
-    .btn-login:hover { background-color: #218838; }
-    .btn-add { background-color: #007bff; color: white; padding: 10px 18px; font-size: 14px; }
-    .btn-add:hover { background-color: #0056b3; }
-    .btn-edit { background-color: #ffc107; color: #212529; }
-    .btn-save { background-color: #28a745; color: white; }
-    .btn-cancel, .btn-logout { background-color: #6c757d; color: white; }
-    .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-    .add-student-card { background-color: #f8f9fa; border: 1px solid #e9ecef; padding: 20px; border-radius: 10px; margin-bottom: 25px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .form-group { display: flex; flex-direction: column; }
-    .form-group label { font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #495057; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #dee2e6; padding: 8px 6px; text-align: center; }
-    th { background-color: #e9ecef; color: #495057; }
-    tr:nth-child(even) { background-color: #f8f9fa; }
-    .tbl-input { width: 100%; box-sizing: border-box; text-align: center; }
-    #login-msg { margin-top: 15px; font-weight: bold; text-align: center; }
-    .text-absent { color: #dc3545; font-weight: bold; }
-    .text-attend { color: #28a745; font-weight: bold; }
+    input[type="text"], input[type="password"], select {
+      padding: 10px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #ccc;
+    }
+    .login-box input { width: 100%; margin-top: 6px; margin-bottom: 14px; }
+    button {
+      padding: 10px 16px; font-size: 14px; font-weight: bold;
+      border-radius: 6px; border: none; cursor: pointer; transition: background-color 0.2s;
+    }
+    .btn-primary { background-color: #1f3a52; color: white; }
+    .btn-primary:hover { background-color: #162a3c; }
+    .btn-success { background-color: #28a745; color: white; }
+    .btn-success:hover { background-color: #218838; }
+    .btn-secondary { background-color: #6c757d; color: white; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .header-area { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .add-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fafbfc; padding: 15px; border-radius: 8px; border: 1px solid #dee2e6; margin-bottom: 18px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: white; }
+    th, td { border: 1px solid #dee2e6; padding: 9px 8px; text-align: center; white-space: nowrap; }
+    th { background-color: #1f3a52; color: white; font-weight: bold; user-select: none; }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { background-color: #2c5273; }
+    tr.absent-row { background-color: #f8f9fa; color: #999; text-decoration: line-through; }
+    .lecture-cell { text-align: left; white-space: normal; max-width: 180px; font-size: 12px; }
+    .badge-o { background: #d4edda; color: #155724; padding: 3px 8px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+    .badge-x { background: #e9ecef; color: #495057; padding: 3px 8px; border-radius: 12px; cursor: pointer; }
+    .badge-attend { background: #cce5ff; color: #004085; padding: 3px 8px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+    .badge-absent { background: #f8d7da; color: #721c24; padding: 3px 8px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+    #login-msg, #status-msg { margin-top: 10px; font-weight: bold; font-size: 14px; }
   </style>
 </head>
 <body>
 
-  <div id="login-section" class="card">
-    <h2>✨ 샤인 청소년 비전캠프 등록 시스템</h2>
-    <p class="sub-text">아이디: 교역자/교사 이름 / 비밀번호: 연락처 뒤 4자리</p>
-    <div class="login-form">
-      <label for="user-name"><b>이름 (아이디)</b></label>
-      <input type="text" id="user-name" placeholder="이름을 입력하세요">
-      <label for="user-pw"><b>연락처 뒤 4자리 (비밀번호)</b></label>
-      <input type="password" id="user-pw" maxlength="4" placeholder="비밀 번호를 입력하세요">
-      <button onclick="handleLogin()" class="btn-login">로그인</button>
-    </div>
+  <!-- 로그인 영역 -->
+  <div id="login-section" class="card login-box" style="max-width: 440px; margin: 40px auto;">
+    <h2>⛪ 교사용 참가자 명단 관리</h2>
+    <p class="sub-text">교역자 및 교사 이름과 연락처 뒤 4자리를 입력해 주세요.</p>
+    <label for="teacher-id"><b>이름</b></label>
+    <input type="text" id="teacher-id" placeholder="이름을 입력하세요">
+    <label for="teacher-pw"><b>연락처 뒤 4자리</b></label>
+    <input type="password" id="teacher-pw" maxlength="4" placeholder="연락처 뒤 4자리">
+    <button onclick="handleLogin()" class="btn-primary" style="width: 100%; padding: 13px;">로그인</button>
     <p id="login-msg"></p>
   </div>
 
-  <div id="dashboard-section" class="card hidden">
+  <!-- 메인 명단 관리 영역 -->
+  <div id="main-section" class="card hidden">
     <div class="header-area">
-      <h2><span id="church-title" style="color: #28a745;"></span> 샤인 청소년 비전캠프 참가자 명단</h2>
-      <button onclick="location.reload()" class="btn-logout">로그아웃</button>
-    </div>
-
-    <div class="add-student-card">
-      <h3>➕ 학생 신규 추가</h3>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>이름 *</label>
-          <input type="text" id="add-name" placeholder="학생 이름">
-        </div>
-        <div class="form-group">
-          <label>학년</label>
-          <select id="add-grade">
-            <option value="예비중1">예비중1</option>
-            <option value="중1">중1</option>
-            <option value="중2">중2</option>
-            <option value="중3">중3</option>
-            <option value="고1">고1</option>
-            <option value="고2">고2</option>
-            <option value="고3 졸업반">고3 졸업반</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>성별</label>
-          <select id="add-gender">
-            <option value="남">남</option>
-            <option value="여">여</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>연락처</label>
-          <input type="text" id="add-phone" placeholder="010-0000-0000">
-        </div>
-        <div class="form-group">
-          <label>새친구반</label>
-          <select id="add-newFriend">
-            <option value="X" selected>X</option>
-            <option value="O">O</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>참석/불참</label>
-          <select id="add-absent">
-            <option value="참석">참석</option>
-            <option value="불참">불참</option>
-          </select>
-        </div>
+      <div>
+        <h2 style="margin-bottom: 4px;">📋 <span id="church-title"></span> 비전캠프 참가자 명단</h2>
+        <span class="sub-text">표의 제목(이름, 학년, 성별 등)을 클릭하면 오름차순/내림차순으로 정렬됩니다.</span>
       </div>
-      <button onclick="handleAddStudent()" class="btn-add">학생 등록하기</button>
+      <button onclick="location.reload()" class="btn-secondary">로그아웃</button>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>이름</th>
-          <th>학년</th>
-          <th>성별</th>
-          <th>연락처</th>
-          <th>새친구반</th>
-          <th>참석/불참</th>
-          <th>관리</th>
-        </tr>
-      </thead>
-      <tbody id="participant-list"></tbody>
-    </table>
+    <!-- 신규 학생 추가 폼 -->
+    <div class="add-form">
+      <select id="add-grade">
+        <option value="예비중1">예비중1</option>
+        <option value="중1" selected>중1</option>
+        <option value="중2">중2</option>
+        <option value="중3">중3</option>
+        <option value="고1">고1</option>
+        <option value="고2">고2</option>
+        <option value="고3">고3</option>
+      </select>
+      <select id="add-gender">
+        <option value="남">남</option>
+        <option value="여">여</option>
+      </select>
+      <input type="text" id="add-name" placeholder="학생 이름" style="width: 110px;">
+      <input type="text" id="add-phone" placeholder="010-0000-0000" style="width: 140px;">
+      <select id="add-newFriend">
+        <option value="X">새친구 X</option>
+        <option value="O">새친구 O</option>
+      </select>
+      <select id="add-absent">
+        <option value="참석">참석</option>
+        <option value="불참">불참</option>
+      </select>
+      <button onclick="addStudent()" class="btn-success">+ 학생 추가</button>
+    </div>
+
+    <p id="status-msg"></p>
+
+    <!-- 참가자 명단 테이블 -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th class="sortable" onclick="sortList('name')">이름 <span id="sort-name"></span></th>
+            <th class="sortable" onclick="sortList('grade')">학년 <span id="sort-grade"></span></th>
+            <th class="sortable" onclick="sortList('gender')">성별 <span id="sort-gender"></span></th>
+            <th class="sortable" onclick="sortList('phone')">연락처 <span id="sort-phone"></span></th>
+            <th class="sortable" onclick="sortList('newFriend')">새친구반 <span id="sort-newFriend"></span></th>
+            <th class="sortable" onclick="sortList('absent')">참석/불참 <span id="sort-absent"></span></th>
+            <th>선택특강</th>
+            <th>진로특강</th>
+            <th>진로멘토링</th>
+          </tr>
+        </thead>
+        <tbody id="student-tbody"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
-    // 여기에 본인의 Google Apps Script 웹 앱 URL을 붙여넣으세요
+    // 통합 Google Apps Script 웹 앱 URL을 붙여넣으세요
     const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
 
     let currentChurch = "";
-    let studentListData = [];
-    const GRADE_OPTIONS = ["예비중1", "중1", "중2", "중3", "고1", "고2", "고3 졸업반"];
+    let studentList = [];
+    let currentSortKey = "";
+    let currentSortAsc = true;
+
+    // 학년 정렬 순서 정의
+    const gradeOrder = {
+      "예비중1": 1,
+      "중1": 2,
+      "중2": 3,
+      "중3": 4,
+      "고1": 5,
+      "고2": 6,
+      "고3": 7
+    };
 
     async function handleLogin() {
-      const name = document.getElementById("user-name").value.trim();
-      const pw = document.getElementById("user-pw").value.trim();
-      const msgElem = document.getElementById("login-msg");
+      const id = document.getElementById("teacher-id").value.trim();
+      const pw = document.getElementById("teacher-pw").value.trim();
+      const msg = document.getElementById("login-msg");
 
-      if (!name || !pw) {
-        msgElem.style.color = "red";
-        msgElem.innerText = "이름과 연락처 뒤 4자리를 모두 입력해주세요.";
+      if (!id || !pw) {
+        msg.style.color = "red";
+        msg.innerText = "이름과 연락처 뒤 4자리를 모두 입력해 주세요.";
         return;
       }
 
-      msgElem.style.color = "blue";
-      msgElem.innerText = "로그인 확인 중...";
+      msg.style.color = "blue";
+      msg.innerText = "로그인 중입니다...";
 
       try {
-        const res = await fetch(`${API_URL}?action=login&id=${encodeURIComponent(name)}&pw=${encodeURIComponent(pw)}`);
+        const res = await fetch(`${API_URL}?action=login&id=${encodeURIComponent(id)}&pw=${encodeURIComponent(pw)}`);
         const data = await res.json();
 
-        if (data.success) {
-          currentChurch = data.church;
-          studentListData = data.list;
-
-          document.getElementById("login-section").classList.add("hidden");
-          document.getElementById("dashboard-section").classList.remove("hidden");
-          document.getElementById("church-title").innerText = data.church;
-          renderTable(studentListData);
-        } else {
-          msgElem.style.color = "red";
-          msgElem.innerText = data.message;
+        if (!data.success) {
+          msg.style.color = "red";
+          msg.innerText = data.message;
+          return;
         }
+
+        currentChurch = data.church;
+        studentList = data.list || [];
+
+        document.getElementById("login-section").classList.add("hidden");
+        document.getElementById("main-section").classList.remove("hidden");
+        document.getElementById("church-title").innerText = currentChurch;
+
+        renderTable(studentList);
       } catch (err) {
         console.error(err);
-        msgElem.style.color = "red";
-        msgElem.innerText = "접속 중 에러가 발생했습니다. API_URL과 배포 권한을 확인해 주세요.";
+        msg.style.color = "red";
+        msg.innerText = "접속 중 오류가 발생했습니다. API_URL을 확인해 주세요.";
       }
     }
 
-    async function handleAddStudent() {
-      const name = document.getElementById("add-name").value.trim();
-      if (!name) { alert("학생 이름을 입력해주세요."); return; }
-
-      const newStudentData = {
-        action: "addStudent",
-        church: currentChurch,
-        name: name,
-        grade: document.getElementById("add-grade").value,
-        gender: document.getElementById("add-gender").value,
-        phone: document.getElementById("add-phone").value.trim(),
-        newFriend: document.getElementById("add-newFriend").value,
-        absent: document.getElementById("add-absent").value
-      };
-
-      try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(newStudentData) });
-        const result = await res.json();
-
-        if (result.success) {
-          alert(`'${name}' 학생이 성공적으로 추가되었습니다.`);
-          document.getElementById("add-name").value = "";
-          document.getElementById("add-grade").value = "예비중1";
-          document.getElementById("add-phone").value = "";
-          document.getElementById("add-newFriend").value = "X";
-          document.getElementById("add-absent").value = "참석";
-          studentListData = result.list;
-          renderTable(studentListData);
-        } else {
-          alert("학생 등록에 실패했습니다.");
-        }
-      } catch (err) {
-        alert("학생 등록 처리 중 오류가 발생했습니다.");
+    // 정렬 함수
+    function sortList(key) {
+      if (currentSortKey === key) {
+        currentSortAsc = !currentSortAsc;
+      } else {
+        currentSortKey = key;
+        currentSortAsc = true;
       }
+
+      studentList.sort((a, b) => {
+        const valA = String(a[key] || "").trim();
+        const valB = String(b[key] || "").trim();
+
+        // 1. 학년순 (예비중1 -> 중1 -> ... -> 고3)
+        if (key === "grade") {
+          const orderA = gradeOrder[valA.replace(/\s/g, "")] || 99;
+          const orderB = gradeOrder[valB.replace(/\s/g, "")] || 99;
+          return currentSortAsc ? orderA - orderB : orderB - orderA;
+        }
+
+        // 2. 연락처순 (숫자만 비교)
+        if (key === "phone") {
+          const numA = valA.replace(/[^0-9]/g, "");
+          const numB = valB.replace(/[^0-9]/g, "");
+          return currentSortAsc ? numA.localeCompare(numB) : numB.localeCompare(numA);
+        }
+
+        // 3. 이름 / 성별 / 새친구반 / 참석·불참순 (한글 가나다 비교)
+        return currentSortAsc
+          ? valA.localeCompare(valB, "ko")
+          : valB.localeCompare(valA, "ko");
+      });
+
+      // 화살표 표시 업데이트
+      ["name", "grade", "gender", "phone", "newFriend", "absent"].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (el) el.innerText = (k === currentSortKey) ? (currentSortAsc ? "▲" : "▼") : "";
+      });
+
+      renderTable(studentList);
     }
 
     function renderTable(list) {
-      const tbody = document.getElementById("participant-list");
-      tbody.innerHTML = "";
-
+      const tbody = document.getElementById("student-tbody");
       if (!list || list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">등록된 참가자가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="padding: 20px; color: #888;">등록된 참가자가 없습니다.</td></tr>`;
         return;
       }
 
-      list.forEach((item) => {
-        const tr = document.createElement("tr");
-        tr.id = `row-${item.rowId}`;
-        const newFriendVal = (item.newFriend === "O") ? "O" : "X";
-        const statusVal = (item.absent === "불참") ? "불참" : "참석";
-        const statusHtml = (statusVal === "불참")
-          ? `<span class="text-absent">불참</span>`
-          : `<span class="text-attend">참석</span>`;
-
-        tr.innerHTML = `
-          <td class="cell-name"><b>${item.name || ''}</b></td>
-          <td class="cell-grade">${item.grade || ''}</td>
-          <td class="cell-gender">${item.gender || ''}</td>
-          <td class="cell-phone">${item.phone || ''}</td>
-          <td class="cell-newFriend">${newFriendVal}</td>
-          <td class="cell-absent">${statusHtml}</td>
-          <td><button onclick="enableEditRow(${item.rowId})" class="btn-edit">수정</button></td>
+      tbody.innerHTML = list.map((s, idx) => {
+        const isAbsent = s.absent === "불참";
+        const isNew = s.newFriend === "O";
+        return `
+          <tr class="${isAbsent ? "absent-row" : ""}">
+            <td>${idx + 1}</td>
+            <td><b>${s.name}</b></td>
+            <td>${s.grade}</td>
+            <td>${s.gender}</td>
+            <td>${s.phone}</td>
+            <td>
+              <span class="${isNew ? "badge-o" : "badge-x"}" onclick="toggleField(${s.rowId}, 'newFriend', '${isNew ? "X" : "O"}')">
+                ${isNew ? "O" : "X"}
+              </span>
+            </td>
+            <td>
+              <span class="${isAbsent ? "badge-absent" : "badge-attend"}" onclick="toggleField(${s.rowId}, 'absent', '${isAbsent ? "참석" : "불참"}')">
+                ${isAbsent ? "불참" : "참석"}
+              </span>
+            </td>
+            <td class="lecture-cell">${s.special || "-"}</td>
+            <td class="lecture-cell">${s.career || "-"}</td>
+            <td class="lecture-cell">${s.mentoring || "-"}</td>
+          </tr>
         `;
-        tbody.appendChild(tr);
-      });
+      }).join("");
     }
 
-    function enableEditRow(rowId) {
-      const tr = document.getElementById(`row-${rowId}`);
-      const item = studentListData.find(s => s.rowId === rowId);
-      if (!item) return;
+    async function addStudent() {
+      const grade = document.getElementById("add-grade").value;
+      const gender = document.getElementById("add-gender").value;
+      const name = document.getElementById("add-name").value.trim();
+      const phone = document.getElementById("add-phone").value.trim();
+      const newFriend = document.getElementById("add-newFriend").value;
+      const absent = document.getElementById("add-absent").value;
+      const statusMsg = document.getElementById("status-msg");
 
-      const currentGrade = String(item.grade || '').trim();
-      const gradeSelectOptions = GRADE_OPTIONS
-        .map(g => `<option value="${g}" ${currentGrade === g ? 'selected' : ''}>${g}</option>`)
-        .join('');
+      if (!name || !phone) {
+        alert("학생 이름과 연락처를 모두 입력해 주세요.");
+        return;
+      }
 
-      const isNewFriend = (item.newFriend === "O");
-      const isAbsent = (item.absent === "불참");
-
-      // 이름은 수정 불가하므로 그대로 표시
-      tr.querySelector('.cell-grade').innerHTML = `
-        <select id="edit-grade-${rowId}" class="tbl-input">
-          ${gradeSelectOptions}
-        </select>
-      `;
-      tr.querySelector('.cell-gender').innerHTML = `
-        <select id="edit-gender-${rowId}" class="tbl-input">
-          <option value="남" ${item.gender === '남' ? 'selected' : ''}>남</option>
-          <option value="여" ${item.gender === '여' ? 'selected' : ''}>여</option>
-        </select>
-      `;
-      tr.querySelector('.cell-phone').innerHTML = `<input type="text" id="edit-phone-${rowId}" value="${item.phone || ''}" class="tbl-input">`;
-      tr.querySelector('.cell-newFriend').innerHTML = `
-        <select id="edit-newFriend-${rowId}" class="tbl-input">
-          <option value="X" ${!isNewFriend ? 'selected' : ''}>X</option>
-          <option value="O" ${isNewFriend ? 'selected' : ''}>O</option>
-        </select>
-      `;
-      tr.querySelector('.cell-absent').innerHTML = `
-        <select id="edit-absent-${rowId}" class="tbl-input">
-          <option value="참석" ${!isAbsent ? 'selected' : ''}>참석</option>
-          <option value="불참" ${isAbsent ? 'selected' : ''}>불참</option>
-        </select>
-      `;
-      tr.children[6].innerHTML = `
-        <button onclick="saveEditRow(${rowId})" class="btn-save">저장</button>
-        <button onclick="renderTable(studentListData)" class="btn-cancel">취소</button>
-      `;
-    }
-
-    async function saveEditRow(rowId) {
-      const item = studentListData.find(s => s.rowId === rowId);
-      const updatedData = {
-        action: "updateStudent",
-        rowId: rowId,
-        grade: document.getElementById(`edit-grade-${rowId}`).value,
-        gender: document.getElementById(`edit-gender-${rowId}`).value,
-        phone: document.getElementById(`edit-phone-${rowId}`).value.trim(),
-        newFriend: document.getElementById(`edit-newFriend-${rowId}`).value,
-        absent: document.getElementById(`edit-absent-${rowId}`).value
-      };
+      statusMsg.style.color = "blue";
+      statusMsg.innerText = "학생을 추가하고 있습니다...";
 
       try {
-        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(updatedData) });
-        const result = await res.json();
-
-        if (result.success) {
-          alert("학생 정보가 수정되었습니다.");
-          if (item) {
-            item.grade = updatedData.grade;
-            item.gender = updatedData.gender;
-            item.phone = updatedData.phone;
-            item.newFriend = updatedData.newFriend;
-            item.absent = updatedData.absent;
-            if (result.updatedAt) item.updatedAt = result.updatedAt;
-          }
-          renderTable(studentListData);
-        } else {
-          alert("수정에 실패했습니다.");
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "addStudent",
+            church: currentChurch,
+            grade, gender, name, phone, newFriend, absent
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          studentList = data.list || [];
+          document.getElementById("add-name").value = "";
+          document.getElementById("add-phone").value = "";
+          statusMsg.style.color = "#28a745";
+          statusMsg.innerText = `'${name}' 학생이 추가되었습니다.`;
+          renderTable(studentList);
         }
       } catch (err) {
-        alert("저장 처리 중 오류가 발생했습니다.");
+        console.error(err);
+        statusMsg.style.color = "red";
+        statusMsg.innerText = "추가 중 오류가 발생했습니다.";
+      }
+    }
+
+    async function toggleField(rowId, field, newValue) {
+      const statusMsg = document.getElementById("status-msg");
+      statusMsg.style.color = "blue";
+      statusMsg.innerText = "변경 중...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "updateField",
+            rowId: rowId,
+            field: field,
+            value: newValue
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const target = studentList.find(s => s.rowId === rowId);
+          if (target) target[field] = newValue;
+          statusMsg.style.color = "#28a745";
+          statusMsg.innerText = "변경이 저장되었습니다.";
+          renderTable(studentList);
+        }
+      } catch (err) {
+        console.error(err);
+        statusMsg.style.color = "red";
+        statusMsg.innerText = "변경 중 오류가 발생했습니다.";
       }
     }
   </script>
