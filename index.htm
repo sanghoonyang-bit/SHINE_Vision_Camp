@@ -64,7 +64,15 @@
         </div>
         <div class="form-group">
           <label>학년</label>
-          <input type="text" id="add-grade" placeholder="예: 예비중1, 중1, 고2">
+          <select id="add-grade">
+            <option value="예비중1">예비중1</option>
+            <option value="중1">중1</option>
+            <option value="중2">중2</option>
+            <option value="중3">중3</option>
+            <option value="고1">고1</option>
+            <option value="고2">고2</option>
+            <option value="고3 졸업반">고3 졸업반</option>
+          </select>
         </div>
         <div class="form-group">
           <label>성별</label>
@@ -110,6 +118,7 @@
 
     let currentChurch = "";
     let studentListData = [];
+    const GRADE_OPTIONS = ["예비중1", "중1", "중2", "중3", "고1", "고2", "고3 졸업반"];
 
     async function handleLogin() {
       const name = document.getElementById("user-name").value.trim();
@@ -156,7 +165,7 @@
         action: "addStudent",
         church: currentChurch,
         name: name,
-        grade: document.getElementById("add-grade").value.trim(),
+        grade: document.getElementById("add-grade").value,
         gender: document.getElementById("add-gender").value,
         phone: document.getElementById("add-phone").value.trim(),
         privacy: "",
@@ -170,7 +179,7 @@
         if (result.success) {
           alert(`'${name}' 학생이 성공적으로 추가되었습니다.`);
           document.getElementById("add-name").value = "";
-          document.getElementById("add-grade").value = "";
+          document.getElementById("add-grade").value = "예비중1";
           document.getElementById("add-phone").value = "";
           studentListData = result.list;
           renderTable(studentListData);
@@ -212,8 +221,17 @@
       const item = studentListData.find(s => s.rowId === rowId);
       if (!item) return;
 
+      const currentGrade = String(item.grade || '').trim();
+      const gradeSelectOptions = GRADE_OPTIONS
+        .map(g => `<option value="${g}" ${currentGrade === g ? 'selected' : ''}>${g}</option>`)
+        .join('');
+
       tr.querySelector('.cell-name').innerHTML = `<input type="text" id="edit-name-${rowId}" value="${item.name || ''}" class="tbl-input">`;
-      tr.querySelector('.cell-grade').innerHTML = `<input type="text" id="edit-grade-${rowId}" value="${item.grade || ''}" class="tbl-input">`;
+      tr.querySelector('.cell-grade').innerHTML = `
+        <select id="edit-grade-${rowId}" class="tbl-input">
+          ${gradeSelectOptions}
+        </select>
+      `;
       tr.querySelector('.cell-gender').innerHTML = `
         <select id="edit-gender-${rowId}" class="tbl-input">
           <option value="남" ${item.gender === '남' ? 'selected' : ''}>남</option>
@@ -240,7 +258,7 @@
         action: "updateStudent",
         rowId: rowId,
         name: document.getElementById(`edit-name-${rowId}`).value.trim(),
-        grade: document.getElementById(`edit-grade-${rowId}`).value.trim(),
+        grade: document.getElementById(`edit-grade-${rowId}`).value,
         gender: document.getElementById(`edit-gender-${rowId}`).value,
         phone: document.getElementById(`edit-phone-${rowId}`).value.trim(),
         privacy: item ? (item.privacy || "") : "",
