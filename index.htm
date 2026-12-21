@@ -78,13 +78,6 @@
           <input type="text" id="add-phone" placeholder="010-0000-0000">
         </div>
         <div class="form-group">
-          <label>개인정보 동의</label>
-          <select id="add-privacy">
-            <option value="동의">동의</option>
-            <option value="미동의">미동의</option>
-          </select>
-        </div>
-        <div class="form-group">
           <label>새친구반</label>
           <select id="add-newFriend">
             <option value="">해당없음</option>
@@ -103,7 +96,6 @@
           <th>성별</th>
           <th>이름</th>
           <th>연락처</th>
-          <th>개인정보 동의</th>
           <th>새친구반</th>
           <th>관리</th>
         </tr>
@@ -114,7 +106,7 @@
 
   <script>
     // 여기에 본인의 Google Apps Script 웹 앱 URL을 붙여넣으세요
-    const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
+    const API_URL = "여기에_웹_앱_URL_붙여넣기";
 
     let currentChurch = "";
     let studentListData = [];
@@ -167,7 +159,7 @@
         gender: document.getElementById("add-gender").value,
         name: name,
         phone: document.getElementById("add-phone").value.trim(),
-        privacy: document.getElementById("add-privacy").value,
+        privacy: "", // 화면에서는 숨기되 시트 열 순서를 맞추기 위해 빈 값 전송
         newFriend: document.getElementById("add-newFriend").value
       };
 
@@ -195,7 +187,7 @@
       tbody.innerHTML = "";
 
       if (!list || list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7">등록된 참가자가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6">등록된 참가자가 없습니다.</td></tr>`;
         return;
       }
 
@@ -208,7 +200,6 @@
           <td class="cell-gender">${item.gender || ''}</td>
           <td class="cell-name"><b>${item.name || ''}</b></td>
           <td class="cell-phone">${item.phone || ''}</td>
-          <td class="cell-privacy">${item.privacy || ''}</td>
           <td class="cell-newFriend">${item.newFriend || ''}</td>
           <td><button onclick="enableEditRow(${item.rowId})" class="btn-edit">수정</button></td>
         `;
@@ -230,13 +221,6 @@
       `;
       tr.querySelector('.cell-name').innerHTML = `<input type="text" id="edit-name-${rowId}" value="${item.name || ''}" class="tbl-input">`;
       tr.querySelector('.cell-phone').innerHTML = `<input type="text" id="edit-phone-${rowId}" value="${item.phone || ''}" class="tbl-input">`;
-      tr.querySelector('.cell-privacy').innerHTML = `
-        <select id="edit-privacy-${rowId}" class="tbl-input">
-          <option value="동의" ${item.privacy === '동의' ? 'selected' : ''}>동의</option>
-          <option value="미동의" ${item.privacy === '미동의' ? 'selected' : ''}>미동의</option>
-          <option value="" ${!item.privacy ? 'selected' : ''}>-</option>
-        </select>
-      `;
       tr.querySelector('.cell-newFriend').innerHTML = `
         <select id="edit-newFriend-${rowId}" class="tbl-input">
           <option value="" ${!item.newFriend ? 'selected' : ''}>해당없음</option>
@@ -244,13 +228,14 @@
           <option value="X" ${item.newFriend === 'X' ? 'selected' : ''}>X</option>
         </select>
       `;
-      tr.children[6].innerHTML = `
+      tr.children[5].innerHTML = `
         <button onclick="saveEditRow(${rowId})" class="btn-save">저장</button>
         <button onclick="renderTable(studentListData)" class="btn-cancel">취소</button>
       `;
     }
 
     async function saveEditRow(rowId) {
+      const item = studentListData.find(s => s.rowId === rowId);
       const updatedData = {
         action: "updateStudent",
         rowId: rowId,
@@ -258,7 +243,7 @@
         gender: document.getElementById(`edit-gender-${rowId}`).value,
         name: document.getElementById(`edit-name-${rowId}`).value.trim(),
         phone: document.getElementById(`edit-phone-${rowId}`).value.trim(),
-        privacy: document.getElementById(`edit-privacy-${rowId}`).value,
+        privacy: item ? (item.privacy || "") : "", // 기존 시트의 개인정보 동의 값 유지
         newFriend: document.getElementById(`edit-newFriend-${rowId}`).value
       };
 
@@ -270,7 +255,6 @@
 
         if (result.success) {
           alert("학생 정보가 수정되었습니다.");
-          const item = studentListData.find(s => s.rowId === rowId);
           if (item) Object.assign(item, updatedData);
           renderTable(studentListData);
         } else {
