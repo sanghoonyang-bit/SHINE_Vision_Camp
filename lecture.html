@@ -174,12 +174,12 @@
         return;
       }
 
-      const selectedId = currentExisting[key] || "";
+      const selectedVal = currentExisting[key] || "";
       let optionsHtml = `<option value="">-- 강의를 선택해 주세요 --</option>`;
 
       list.forEach(item => {
         const isFull = item.current >= item.capacity;
-        const isMine = item.id === selectedId;
+        const isMine = (item.id === selectedVal || item.title === selectedVal);
         const disabled = (isFull && !isMine) ? "disabled" : "";
         const statusText = isFull ? (isMine ? "[내 신청/마감]" : "[마감]") : `[잔여 ${item.capacity - item.current}명]`;
         const instructorText = item.instructor && item.instructor !== "-" ? ` (${item.instructor})` : "";
@@ -189,7 +189,7 @@
 
       container.innerHTML = `
         <select id="select-${key}">${optionsHtml}</select>
-        ${selectedId && selectedId !== "제외" ? `<div class="current-choice">✓ 현재 신청된 항목이 선택되어 있습니다.</div>` : ""}
+        ${selectedVal && selectedVal !== "제외" ? `<div class="current-choice">✓ 현재 신청된 항목이 선택되어 있습니다.</div>` : ""}
       `;
     }
 
