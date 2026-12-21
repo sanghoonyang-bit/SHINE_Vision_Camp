@@ -90,9 +90,8 @@
         <div class="form-group">
           <label>새친구반</label>
           <select id="add-newFriend">
-            <option value="">해당없음</option>
+            <option value="X" selected>X</option>
             <option value="O">O</option>
-            <option value="X">X</option>
           </select>
         </div>
         <div class="form-group">
@@ -192,6 +191,7 @@
           document.getElementById("add-name").value = "";
           document.getElementById("add-grade").value = "예비중1";
           document.getElementById("add-phone").value = "";
+          document.getElementById("add-newFriend").value = "X";
           document.getElementById("add-absent").value = "참석";
           studentListData = result.list;
           renderTable(studentListData);
@@ -215,6 +215,7 @@
       list.forEach((item) => {
         const tr = document.createElement("tr");
         tr.id = `row-${item.rowId}`;
+        const newFriendVal = (item.newFriend === "O") ? "O" : "X";
         const statusVal = (item.absent === "불참") ? "불참" : "참석";
         const statusHtml = (statusVal === "불참")
           ? `<span class="text-absent">불참</span>`
@@ -225,7 +226,7 @@
           <td class="cell-grade">${item.grade || ''}</td>
           <td class="cell-gender">${item.gender || ''}</td>
           <td class="cell-phone">${item.phone || ''}</td>
-          <td class="cell-newFriend">${item.newFriend || ''}</td>
+          <td class="cell-newFriend">${newFriendVal}</td>
           <td class="cell-absent">${statusHtml}</td>
           <td><button onclick="enableEditRow(${item.rowId})" class="btn-edit">수정</button></td>
         `;
@@ -243,6 +244,7 @@
         .map(g => `<option value="${g}" ${currentGrade === g ? 'selected' : ''}>${g}</option>`)
         .join('');
 
+      const isNewFriend = (item.newFriend === "O");
       const isAbsent = (item.absent === "불참");
 
       // 이름은 수정 불가하므로 그대로 표시
@@ -260,9 +262,8 @@
       tr.querySelector('.cell-phone').innerHTML = `<input type="text" id="edit-phone-${rowId}" value="${item.phone || ''}" class="tbl-input">`;
       tr.querySelector('.cell-newFriend').innerHTML = `
         <select id="edit-newFriend-${rowId}" class="tbl-input">
-          <option value="" ${!item.newFriend ? 'selected' : ''}>해당없음</option>
-          <option value="O" ${item.newFriend === 'O' ? 'selected' : ''}>O</option>
-          <option value="X" ${item.newFriend === 'X' ? 'selected' : ''}>X</option>
+          <option value="X" ${!isNewFriend ? 'selected' : ''}>X</option>
+          <option value="O" ${isNewFriend ? 'selected' : ''}>O</option>
         </select>
       `;
       tr.querySelector('.cell-absent').innerHTML = `
