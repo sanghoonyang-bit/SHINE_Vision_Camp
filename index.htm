@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>샤인 청소년 비전캠프 교사용 명단 관리</title>
+  <title>샤인 청소년 비전캠프 등록 시스템</title>
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
-    body { padding: 20px; max-width: 1100px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
+    body { padding: 20px; max-width: 780px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
     .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
     .hidden { display: none; }
     h2, h3 { margin-top: 0; color: #1f3a52; }
@@ -46,7 +46,7 @@
 
   <!-- 로그인 영역 -->
   <div id="login-section" class="card login-box" style="max-width: 440px; margin: 40px auto;">
-    <h2>⛪ 교사용 참가자 명단 관리</h2>
+    <h2>⛪ 샤인 청소년 비전캠프 등록 시스템</h2>
     <p class="sub-text">교역자 및 교사 이름과 연락처 뒤 4자리를 입력해 주세요.</p>
     <label for="teacher-id"><b>이름</b></label>
     <input type="text" id="teacher-id" placeholder="이름을 입력하세요">
@@ -60,7 +60,7 @@
   <div id="main-section" class="card hidden">
     <div class="header-area">
       <div>
-        <h2 style="margin-bottom: 4px;">📋 <span id="church-title"></span> 비전캠프 참가자 명단</h2>
+        <h2 style="margin-bottom: 4px;">📋 샤인 청소년 비전캠프 등록 시스템 (<span id="church-title"></span>)</h2>
         <span class="sub-text">표의 제목(이름, 학년, 성별 등)을 클릭하면 오름차순/내림차순으로 정렬됩니다.</span>
       </div>
       <button onclick="location.reload()" class="btn-secondary">로그아웃</button>
