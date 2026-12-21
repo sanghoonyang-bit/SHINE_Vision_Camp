@@ -95,7 +95,7 @@
           </select>
         </div>
         <div class="form-group">
-          <label>불참</label>
+          <label>참석/불참</label>
           <select id="add-absent">
             <option value="참석">참석</option>
             <option value="불참">불참</option>
@@ -113,7 +113,7 @@
           <th>성별</th>
           <th>연락처</th>
           <th>새친구반</th>
-          <th>불참</th>
+          <th>참석/불참</th>
           <th>관리</th>
         </tr>
       </thead>
@@ -177,7 +177,6 @@
         grade: document.getElementById("add-grade").value,
         gender: document.getElementById("add-gender").value,
         phone: document.getElementById("add-phone").value.trim(),
-        privacy: "",
         newFriend: document.getElementById("add-newFriend").value,
         absent: document.getElementById("add-absent").value
       };
@@ -286,7 +285,6 @@
         grade: document.getElementById(`edit-grade-${rowId}`).value,
         gender: document.getElementById(`edit-gender-${rowId}`).value,
         phone: document.getElementById(`edit-phone-${rowId}`).value.trim(),
-        privacy: item ? (item.privacy || "") : "",
         newFriend: document.getElementById(`edit-newFriend-${rowId}`).value,
         absent: document.getElementById(`edit-absent-${rowId}`).value
       };
