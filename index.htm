@@ -33,6 +33,7 @@
     .tbl-input { width: 100%; box-sizing: border-box; text-align: center; }
     #login-msg { margin-top: 15px; font-weight: bold; text-align: center; }
     .text-absent { color: #dc3545; font-weight: bold; }
+    .text-attend { color: #28a745; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -97,7 +98,7 @@
         <div class="form-group">
           <label>불참</label>
           <select id="add-absent">
-            <option value="">참석</option>
+            <option value="참석">참석</option>
             <option value="불참">불참</option>
           </select>
         </div>
@@ -191,7 +192,7 @@
           document.getElementById("add-name").value = "";
           document.getElementById("add-grade").value = "예비중1";
           document.getElementById("add-phone").value = "";
-          document.getElementById("add-absent").value = "";
+          document.getElementById("add-absent").value = "참석";
           studentListData = result.list;
           renderTable(studentListData);
         } else {
@@ -214,7 +215,10 @@
       list.forEach((item) => {
         const tr = document.createElement("tr");
         tr.id = `row-${item.rowId}`;
-        const absentText = item.absent ? `<span class="text-absent">${item.absent}</span>` : '';
+        const statusVal = (item.absent === "불참") ? "불참" : "참석";
+        const statusHtml = (statusVal === "불참")
+          ? `<span class="text-absent">불참</span>`
+          : `<span class="text-attend">참석</span>`;
 
         tr.innerHTML = `
           <td class="cell-name"><b>${item.name || ''}</b></td>
@@ -222,7 +226,7 @@
           <td class="cell-gender">${item.gender || ''}</td>
           <td class="cell-phone">${item.phone || ''}</td>
           <td class="cell-newFriend">${item.newFriend || ''}</td>
-          <td class="cell-absent">${absentText}</td>
+          <td class="cell-absent">${statusHtml}</td>
           <td><button onclick="enableEditRow(${item.rowId})" class="btn-edit">수정</button></td>
         `;
         tbody.appendChild(tr);
@@ -238,6 +242,8 @@
       const gradeSelectOptions = GRADE_OPTIONS
         .map(g => `<option value="${g}" ${currentGrade === g ? 'selected' : ''}>${g}</option>`)
         .join('');
+
+      const isAbsent = (item.absent === "불참");
 
       // 이름은 수정 불가하므로 그대로 표시
       tr.querySelector('.cell-grade').innerHTML = `
@@ -261,8 +267,8 @@
       `;
       tr.querySelector('.cell-absent').innerHTML = `
         <select id="edit-absent-${rowId}" class="tbl-input">
-          <option value="" ${!item.absent ? 'selected' : ''}>참석</option>
-          <option value="불참" ${item.absent === '불참' ? 'selected' : ''}>불참</option>
+          <option value="참석" ${!isAbsent ? 'selected' : ''}>참석</option>
+          <option value="불참" ${isAbsent ? 'selected' : ''}>불참</option>
         </select>
       `;
       tr.children[6].innerHTML = `
