@@ -6,7 +6,7 @@
   <title>샤인 청소년 비전캠프 등록 시스템</title>
   <style>
     * { box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
-    body { padding: 20px; max-width: 1050px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
+    body { padding: 20px; max-width: 780px; margin: 0 auto; background-color: #f4f6f8; color: #333; }
     .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
     .hidden { display: none; }
     h2, h3 { margin-top: 0; color: #222; }
@@ -26,9 +26,12 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .form-group { display: flex; flex-direction: column; }
     .form-group label { font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #495057; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border: 1px solid #dee2e6; padding: 8px 6px; text-align: center; }
-    th { background-color: #e9ecef; color: #495057; }
+    th, td { border: 1px solid #dee2e6; padding: 8px 6px; text-align: center; white-space: nowrap; }
+    th { background-color: #e9ecef; color: #495057; user-select: none; }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { background-color: #dde2e6; }
     tr:nth-child(even) { background-color: #f8f9fa; }
     .tbl-input { width: 100%; box-sizing: border-box; text-align: center; }
     #login-msg { margin-top: 15px; font-weight: bold; text-align: center; }
@@ -53,7 +56,7 @@
 
   <div id="dashboard-section" class="card hidden">
     <div class="header-area">
-      <h2><span id="church-title" style="color: #28a745;"></span> 샤인 청소년 비전캠프 참가자 명단</h2>
+      <h2><span id="church-title" style="color: #28a745;"></span> 샤인 청소년 비전캠프 등록 시스템</h2>
       <button onclick="location.reload()" class="btn-logout">로그아웃</button>
     </div>
 
@@ -65,8 +68,9 @@
           <input type="text" id="add-name" placeholder="학생 이름">
         </div>
         <div class="form-group">
-          <label>학년</label>
+          <label>학년 *</label>
           <select id="add-grade">
+            <option value="" selected>선택해 주세요</option>
             <option value="예비중1">예비중1</option>
             <option value="중1">중1</option>
             <option value="중2">중2</option>
@@ -77,8 +81,9 @@
           </select>
         </div>
         <div class="form-group">
-          <label>성별</label>
+          <label>성별 *</label>
           <select id="add-gender">
+            <option value="" selected>선택해 주세요</option>
             <option value="남">남</option>
             <option value="여">여</option>
           </select>
@@ -105,29 +110,44 @@
       <button onclick="handleAddStudent()" class="btn-add">학생 등록하기</button>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>이름</th>
-          <th>학년</th>
-          <th>성별</th>
-          <th>연락처</th>
-          <th>새친구반</th>
-          <th>참석/불참</th>
-          <th>관리</th>
-        </tr>
-      </thead>
-      <tbody id="participant-list"></tbody>
-    </table>
+    <p class="sub-text" style="margin-bottom: 8px; font-size: 12px;">※ 표의 제목(이름, 학년, 성별, 연락처, 새친구반, 참석/불참)을 클릭하면 정렬됩니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortList('name')">이름 <span id="sort-name"></span></th>
+            <th class="sortable" onclick="sortList('grade')">학년 <span id="sort-grade"></span></th>
+            <th class="sortable" onclick="sortList('gender')">성별 <span id="sort-gender"></span></th>
+            <th class="sortable" onclick="sortList('phone')">연락처 <span id="sort-phone"></span></th>
+            <th class="sortable" onclick="sortList('newFriend')">새친구반 <span id="sort-newFriend"></span></th>
+            <th class="sortable" onclick="sortList('absent')">참석/불참 <span id="sort-absent"></span></th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="participant-list"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
-    // 여기에 본인의 Google Apps Script 웹 앱 URL을 붙여넣으세요
     const API_URL = "https://script.google.com/macros/s/AKfycbzDzmPCc82WSMYeiHEI5pDpeZYW5cXm-agw5Oq6L8U6_0Ufo8ZSZRfti6skMIH67jlJ/exec";
 
     let currentChurch = "";
     let studentListData = [];
+    let currentSortKey = "";
+    let currentSortAsc = true;
+
     const GRADE_OPTIONS = ["예비중1", "중1", "중2", "중3", "고1", "고2", "고3 졸업반"];
+    const GRADE_ORDER = {
+      "예비중1": 1,
+      "중1": 2,
+      "중2": 3,
+      "중3": 4,
+      "고1": 5,
+      "고2": 6,
+      "고3": 7,
+      "고3졸업반": 7
+    };
 
     async function handleLogin() {
       const name = document.getElementById("user-name").value.trim();
@@ -166,16 +186,58 @@
       }
     }
 
+    function sortList(key) {
+      if (currentSortKey === key) {
+        currentSortAsc = !currentSortAsc;
+      } else {
+        currentSortKey = key;
+        currentSortAsc = true;
+      }
+
+      studentListData.sort((a, b) => {
+        const valA = String(a[key] || "").trim();
+        const valB = String(b[key] || "").trim();
+
+        if (key === "grade") {
+          const orderA = GRADE_ORDER[valA.replace(/\s/g, "")] || 99;
+          const orderB = GRADE_ORDER[valB.replace(/\s/g, "")] || 99;
+          return currentSortAsc ? orderA - orderB : orderB - orderA;
+        }
+
+        if (key === "phone") {
+          const numA = valA.replace(/[^0-9]/g, "");
+          const numB = valB.replace(/[^0-9]/g, "");
+          return currentSortAsc ? numA.localeCompare(numB) : numB.localeCompare(numA);
+        }
+
+        return currentSortAsc
+          ? valA.localeCompare(valB, "ko")
+          : valB.localeCompare(valA, "ko");
+      });
+
+      ["name", "grade", "gender", "phone", "newFriend", "absent"].forEach(k => {
+        const el = document.getElementById(`sort-${k}`);
+        if (el) el.innerText = (k === currentSortKey) ? (currentSortAsc ? "▲" : "▼") : "";
+      });
+
+      renderTable(studentListData);
+    }
+
     async function handleAddStudent() {
       const name = document.getElementById("add-name").value.trim();
+      const grade = document.getElementById("add-grade").value;
+      const gender = document.getElementById("add-gender").value;
+
       if (!name) { alert("학생 이름을 입력해주세요."); return; }
+      if (!grade) { alert("학년을 선택해주세요."); return; }
+      if (!gender) { alert("성별을 선택해주세요."); return; }
 
       const newStudentData = {
         action: "addStudent",
         church: currentChurch,
         name: name,
-        grade: document.getElementById("add-grade").value,
-        gender: document.getElementById("add-gender").value,
+        grade: grade,
+        gender: gender,
         phone: document.getElementById("add-phone").value.trim(),
         newFriend: document.getElementById("add-newFriend").value,
         absent: document.getElementById("add-absent").value
@@ -188,7 +250,8 @@
         if (result.success) {
           alert(`'${name}' 학생이 성공적으로 추가되었습니다.`);
           document.getElementById("add-name").value = "";
-          document.getElementById("add-grade").value = "예비중1";
+          document.getElementById("add-grade").value = "";
+          document.getElementById("add-gender").value = "";
           document.getElementById("add-phone").value = "";
           document.getElementById("add-newFriend").value = "X";
           document.getElementById("add-absent").value = "참석";
@@ -246,7 +309,6 @@
       const isNewFriend = (item.newFriend === "O");
       const isAbsent = (item.absent === "불참");
 
-      // 이름은 수정 불가하므로 그대로 표시
       tr.querySelector('.cell-grade').innerHTML = `
         <select id="edit-grade-${rowId}" class="tbl-input">
           ${gradeSelectOptions}
